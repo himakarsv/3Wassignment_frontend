@@ -5,7 +5,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Feed from "./pages/Feed";
 import { AuthContext } from "./contexts/AuthContext";
-
+import Profile from "./pages/Profile";
 // ✅ PrivateRoute: blocks access to Feed if not logged in
 function PrivateRoute({ children }) {
   const { user } = React.useContext(AuthContext);
@@ -31,6 +31,15 @@ export default function App() {
               </PrivateRoute>
             }
           />
+          <Route
+            path="/profile"
+            element={
+              <PrivateRoute>
+                <Profile />
+              </PrivateRoute>
+            }
+          />
+
           <Route
             path="/login"
             element={

@@ -3,10 +3,12 @@ import api from "../api";
 import CreatePost from "../components/CreatePost";
 import PostCard from "../components/PostCard";
 import { AuthContext } from "../contexts/AuthContext";
-import { Box, Typography, Button } from "@mui/material";
+import { Box, Typography, Button, IconButton } from "@mui/material";
 import { io } from "socket.io-client";
-
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import { useNavigate } from "react-router-dom";
 export default function Feed() {
+  const navigate = useNavigate();
   const { logout } = useContext(AuthContext);
   const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(1);
@@ -47,15 +49,22 @@ export default function Feed() {
         }}
       >
         <Typography variant="h6">Social Feed</Typography>
-        <Button onClick={logout}>Logout</Button>
+        <Box sx={{ display: "flex", gap: 1 }}>
+          <IconButton onClick={() => navigate("/profile")}>
+            <AccountCircleIcon />
+          </IconButton>
+          <Button onClick={logout}>Logout</Button>
+        </Box>
       </Box>
 
       <CreatePost onCreated={(post) => setPosts((prev) => [post, ...prev])} />
 
       <Box sx={{ mt: 2, display: "grid", gap: 2 }}>
-        {posts.map((p) => (
-          <PostCard key={p._id} post={p} />
-        ))}
+        {posts
+          .filter(Boolean) // ✅ removes any null/undefined posts
+          .map((p) => (
+            <PostCard key={p._id} post={p} />
+          ))}
       </Box>
 
       <Box sx={{ textAlign: "center", mt: 2 }}>

@@ -14,11 +14,17 @@ import {
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import ChatBubbleIcon from "@mui/icons-material/ChatBubble";
 import api from "../api";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import { AuthContext } from "../contexts/AuthContext";
 
 export default function PostCard({ post }) {
   const [p, setP] = useState(post);
   const [commentText, setCommentText] = useState("");
   const [commenting, setCommenting] = useState(false);
+  const { user } = React.useContext(AuthContext);
+  if (!p) return null;
+  const isOwner = user && user.id === p.authorId; // match post owner
 
   const toggleLike = async () => {
     try {
@@ -42,6 +48,29 @@ export default function PostCard({ post }) {
       console.error(err);
     } finally {
       setCommenting(false);
+    }
+  };
+  const handleDelete = async (postId) => {
+    if (!window.confirm("Delete this post?")) return;
+    try {
+      await api.delete(`/posts/${postId}`);
+      // Optional: remove immediately from feed
+      setP(null);
+    } catch (err) {
+      console.error(err);
+      alert("Delete failed");
+    }
+  };
+
+  const handleEdit = async (post) => {
+    const newText = prompt("Edit post text:", post.content);
+    if (newText === null) return;
+    try {
+      const res = await api.put(`/posts/${post._id}`, { content: newText });
+      setP(res.data);
+    } catch (err) {
+      console.error(err);
+      alert("Edit failed");
     }
   };
 
@@ -78,6 +107,16 @@ export default function PostCard({ post }) {
           />
         </IconButton>
         <Typography>{p.likes?.length || 0}</Typography>
+        {isOwner && (
+          <>
+            <IconButton onClick={() => handleEdit(p)}>
+              <EditIcon />
+            </IconButton>
+            <IconButton onClick={() => handleDelete(p._id)}>
+              <DeleteIcon />
+            </IconButton>
+          </>
+        )}
         <IconButton>
           <ChatBubbleIcon />
         </IconButton>
