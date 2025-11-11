@@ -75,7 +75,17 @@ export default function PostCard({ post }) {
   };
 
   return (
-    <Card>
+    <Card
+      elevation={3}
+      sx={{
+        borderRadius: 3,
+        overflow: "hidden",
+        backgroundColor: "#fff",
+        boxShadow: "0px 2px 8px rgba(0,0,0,0.08)",
+        transition: "transform 0.2s ease",
+        "&:hover": { transform: "scale(1.01)" },
+      }}
+    >
       <CardHeader
         avatar={<Avatar>{p.authorName?.[0]?.toUpperCase()}</Avatar>}
         title={p.authorName}
